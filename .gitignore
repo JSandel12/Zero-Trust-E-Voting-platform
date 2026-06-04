@@ -1,0 +1,43 @@
+# Node / Frontend dependencies
+node_modules/
+dist/
+build/
+.eslintcache
+
+# Python / Identity Service virtualenv and cache
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+.alembic/
+
+# Go / Ballot Box Service compiled binaries and dependencies
+ballot-service/main
+ballot-service/ballot-service
+vendor/
+*.out
+
+# Databases and Local Storage
+postgres_data/
+*.db
+*.sqlite
+
+# IDEs, System, and Environment Configs
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+.DS_Store
+Thumbs.db
+.env
+.gemini/
+video_demo_script.txt
+verify_idempotency.py

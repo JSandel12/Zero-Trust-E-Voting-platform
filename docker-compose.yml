@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_MULTIPLE_DATABASES: identity_db,ballot_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+
+  identity-service:
+    build: ./identity-service
+    environment:
+      - POSTGRES_SERVER=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=identity_db
+      - COMMITTEE_NATIONAL_ID=COMMITTEE-12345
+      - COMMITTEE_PASSWORD=committee_secret_pass
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./identity-service/private_key.pem:/app/private_key.pem
+    depends_on:
+      - postgres
+    restart: on-failure
+
+  ballot-service:
+    build: ./ballot-service
+    environment:
+      - DATABASE_URL=host=postgres user=postgres password=postgres dbname=ballot_db port=5432 sslmode=disable
+      - IDENTITY_SERVICE_URL=http://identity-service:8000/api/v1
+      - JWT_SECRET=SUPER_SECRET_KEY_FOR_JWT
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres
+      - identity-service
+    restart: on-failure
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - identity-service
+      - ballot-service
+
+volumes:
+  postgres_data:
